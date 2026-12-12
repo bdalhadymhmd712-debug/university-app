@@ -153,34 +153,72 @@ export default function Transport() {
         <span>إضافة طالب</span> <Plus />
       </button>
 
-      {/* عرض الطالب المحدد (إذا تم البحث عنه) */}
-      {highlightedStudentId && students.some(s => s._id === highlightedStudentId) && (
-        <div className="mb-8">
-          <h3 className="text-lg font-bold mb-3 text-indigo-400 flex items-center gap-2">
-            <User size={20} /> الطالب الذي بحثت عنه:
-          </h3>
-          {students.filter(s => s._id === highlightedStudentId).map(s => (
-            <div key={s._id} className="glass p-5 rounded-2xl border-2 border-indigo-500 shadow-lg shadow-indigo-500/20">
-              <h3 className="font-bold text-xl mb-2">{s.studentName}</h3>
-              <p className="text-sm opacity-80 mb-3">{s.address} | {s.guardianPhone}</p>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {MONTHS.map(m => {
-                  const isPaid = s.paidMonths?.includes(m);
-                  return (
-                    <button key={m} onClick={() => handlePay(s._id, m)} className={`px-3 py-1.5 text-sm rounded-lg transition-all ${isPaid ? 'bg-green-500 text-white shadow-md' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
-                      شهر {m} {isPaid && <CheckCircle size={14} className="inline mr-1"/>}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          <hr className="border-slate-700 my-6" />
-          <h3 className="text-sm font-bold opacity-60 mb-3">باقي طلاب الحي:</h3>
-        </div>
-      )}
+     
+<div className="space-y-4">
+  {students
+    .filter(s => !highlightedStudentId || s._id === highlightedStudentId)
+    .map(s => (
+      <div key={s._id} className="glass p-4 rounded-xl relative">
+        <div className="flex justify-between mb-2">
+          <h3 className="font-bold">{s.studentName}</h3>
 
-      <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <span className="text-xs opacity-60">
+              {s.address} | {s.guardianPhone}
+            </span>
+
+            <div className="relative">
+              <button
+                onClick={() => setOpenMenuId(openMenuId === s._id ? null : s._id)}
+                className="p-1 rounded hover:bg-slate-700"
+              >
+                <MoreVertical size={18} />
+              </button>
+
+              {openMenuId === s._id && (
+                <div className="absolute left-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl w-32 z-10 overflow-hidden">
+                  <button
+                    onClick={() => handleEditStudent(s)}
+                    className="w-full text-right px-4 py-2 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Edit size={14}/> تعديل
+                  </button>
+
+                  <button
+                    onClick={() => handleDeleteStudent(s._id)}
+                    className="w-full text-right px-4 py-2 hover:bg-red-500/20 text-red-400 flex items-center gap-2"
+                  >
+                    <Trash2 size={14}/> حذف
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1 mt-2">
+          {MONTHS.map(m => {
+            const isPaid = s.paidMonths?.includes(m);
+
+            return (
+              <button
+                key={m}
+                onClick={() => handlePay(s._id, m)}
+                className={`px-2 py-1 text-xs rounded ${
+                  isPaid
+                    ? 'bg-green-500 text-white'
+                    : 'bg-slate-700 text-slate-300'
+                }`}
+              >
+                شهر {m} {isPaid && <CheckCircle size={12} className="inline"/>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+</div>
+
         {students.map(s => (
           <div key={s._id} className={`glass p-4 rounded-xl relative ${s._id === highlightedStudentId ? 'opacity-50' : ''}`}>
             <div className="flex justify-between mb-2">
